@@ -1,0 +1,61 @@
+# === _standart/lib/gitignore.sablon (2026-12-18) ===
+# Projeye ozel satirlar EN ALTA eklenir; bu blok git_hazirla.sh tarafindan bakimi yapilir.
+
+# --- SIRLAR: asla depoya girmez (STANDART.md §5) ---
+.local/
+*.conf
+.env*
+secrets.php
+*.pem
+*.key
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist
+client_secret*.json
+service_account*.json
+*credentials*.json
+
+# --- kullanici yuklemeleri ve uretilen veri (canlida yasar, depoda degil) ---
+pool/
+uploads/
+*.log
+logs/
+
+# --- yedek, arsiv, dokum ---
+*.bak*
+_backup*/
+*.tgz
+*.tar.gz
+*.zip
+*.sql.gz
+*.dump
+
+# --- derleme ciktilari ---
+node_modules/
+vendor/
+build/
+.dart_tool/
+.flutter-plugins*
+.gradle/
+Pods/
+*.ipa
+*.apk
+*.aab
+DerivedData/
+ephemeral/
+
+# --- sistem ---
+.DS_Store
+._*
+.idea/
+.vscode/
+
+# --- kamber-client ---
+.idea/
+._.DS_Store

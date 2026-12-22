@@ -5,15 +5,15 @@ Private Framework for 3XCode.
 
 
 
-- Config refresh için csm->adminler`den ilgili admin kaydında config-refresh`i işaretlemek yeterlidir, cronda dakikada bir çalışan bot işaretlenmiş configleri refreshleyerek burdaki işaretide kaldıracaktır. Bu özellik sadece Live sunucular için geçerlidir. Lokal sunucuda çalışırken Config refresh için config dosyasından (config-file) manuel olarak tetiklenmelidir. Manuel tetiklenme Live sunucularda çalışmaz.
+- Config refresh için csm->adminler`den ilgili admin kaydında config-refresh`i işaretlemek yeterlidir, cronda dakikada bir çalışan bot işaretlenmiş configleri refreshleyerek burdaki işaretide kaldıracaktır. Bu özellik sadece Live sunucular için geçerlidir. `.conf` dosyası mevcut değilse kamber ilk istekte CSM'den otomatik olarak yeniden oluşturur. (NOT: eski `config-file=update` + lokal sunucu ile manuel tetikleme mekanizması 2026-07-04'te kaldırıldı.)
 
 - Tüm configler gece 12 de herhangi bir talep olmaksızın cron da çalışan bot ile koşulsuz refreshlenir
 
 - Config bilgileri $_SESSION['config'] şeklinde config oturum anahtarına eklenmiştir
 
-- Status halleri (live, test, uc, onarım, askı) seçenekleri kamberde aktif hale getirildi ve bu özellikler sadece kendi hostunda geçerli lokalde sistem her daim Live olarak çalışır
+- Status halleri (live, test, uc, onarım, askı) seçenekleri kamberde aktif hale getirildi; bu özellikler yalnızca `_PLATFORM_=live` iken geçerlidir. Platform, ziyaretçi IP'si config'deki `dev_ips` (Geliştirici IP'leri) listesinde ise `dev`, aksi halde `live`'dır.
 
-- Ofis dışında çalışırken status hallerini manüpüle edebilmek için csm->admin config bilgilerinde `Geliştirici IP`leri bölümünde IP tanımlanmalıdır
+- Status hallerini atlayıp debug/dev moduna girebilmek için csm->admin config bilgilerinde `Geliştirici IP`leri (`dev_ips`) bölümüne IP tanımlanmalıdır. (2026-07-04 sonrası dev moduna girmenin **tek yolu** budur; eski `lokal.` / `ofis.` host ve ofis IP tabanlı otomatik dev tespiti kaldırılmıştır.)
 
 - Controller da redirect($path, $responsecode=0); //$responsecode=301, 302, 404, default
 
@@ -189,6 +189,8 @@ Private Framework for 3XCode.
 	$data 	= $this->webservices('', "api_test_url", $headdata, false);
 	echo json_encode($data);	
 
+> **UYARI (2026-07-04):** Aşağıdaki `common::encrypt()` / `common::decrypt()` metodları core'dan **kaldırılmıştır**. Şifreleme artık yalnızca `sccrypt` 3dparty modülü üzerinden yapılır (aşağıda "3dparty modül" maddesine bakın). Aşağıdaki `common::` örnekleri yalnızca tarihsel kayıt amacıyla bırakılmıştır; `common::` yerine `sccrypt::` kullanın.
+
 - common a kambere özel kendi asimetrik çift taraflı şifreleme algoritması eklendi encrypt(); eklendi. 3 parametre alıyor;
 		1. şifrelenmesi istenen text,
         2. keygen, ( saas projeler de kullanılan profile id ye göre ayrı ayrı kriptolayabilmek için eklendi yani boş bırakılırsa profile id ye göre kriptolanır, boş değilse keygene göre kriptolama yapar. keygen min 4 max 10 haneli bir integer sayı olmalıdır. )
@@ -231,6 +233,12 @@ Private Framework for 3XCode.
 
 		$text = sccrypt::decrypt($crypttext, '0000', 'sc-2');
 		
+
+- **2026-07-04 — Server core temizliği:**
+	- `lokal.` / `ofis.` host tabanlı ayrım ve `_LOKAL_IP_` / `_LOKAL_SERVER_` sabitleri kaldırıldı. Dev moduna girmenin tek yolu artık config'deki `dev_ips`. DB için `dev.` subdomain dalı korundu.
+	- `common::encrypt()` / `common::decrypt()` core'dan kaldırıldı → `sccrypt` modülü kullanılmalı.
+	- `model::truncate()` içindeki tanımsız `$value` bug'ı düzeltildi.
+	- Ölü/yorumlu kod blokları (encrypt kalıntıları, `config::getconfig()`, `norouteconfig`) ve `.DS_Store` dosyaları temizlendi.
 
 --- end ---
 
