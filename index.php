@@ -7,7 +7,7 @@
 *
 * @author    Sezai ÇETİN <sezai@3xcode.com> 
 * @copyright 2019
-* @license   Private License
+* @license   BSD 2-Clause License (bkz. LICENSE)
 */
 
 define('ROOT_DIR',  __DIR__);
